@@ -1,14 +1,13 @@
 # Routes
 # ~~~~
 
-# Home page
-GET     /               controllers.Application.index()
-GET     /novo           controllers.Application.novo()
-GET     /:id            controllers.Application.detalhar(id:String)
-POST    /:id            controllers.Application.alterar(id:String)
-POST    /               controllers.Application.gravar()
-POST    /:id/remover    controllers.Application.remover(id:String)
-
-
 # Map static resources from the /public folder to the /assets URL path
-GET     /assets/*file               controllers.Assets.at(path="/public", file)
+GET     /assets/*file   controllers.Assets.at(path="/public", file)
+
+# Home page
+GET     /               controllers.Application.index(request: Request)
+GET     /novo           controllers.Application.novo(request: Request)
+GET     /:id            controllers.Application.detalhar(request: Request, id: String)
+POST    /:id            controllers.Application.alterar(request: Request, id: String)
+POST    /               controllers.Application.gravar(request: Request)
+POST    /:id/remover    controllers.Application.remover(id:String)

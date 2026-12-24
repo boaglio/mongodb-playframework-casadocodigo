@@ -4,14 +4,25 @@ version := "1.0-SNAPSHOT"
 
 lazy val root = (project in file(".")).enablePlugins(PlayJava)
 
-scalaVersion := "2.11.1"
-
-libraryDependencies += "net.vz.mongodb.jackson" % "play-mongo-jackson-mapper_2.10" % "1.1.0"
+scalaVersion := "2.13.18"
 
 libraryDependencies ++= Seq(
-  javaJdbc,
-  javaEbean,
-  cache,
-  javaWs,
-  cache
+  guice,
+  javaForms,
+  "org.mongodb" % "mongodb-driver-sync" % "5.17.0"
+)
+
+// Security fixes newer than the versions Play brings
+val jacksonVersion = "2.21.10"
+
+dependencyOverrides ++= Seq(
+  "com.fasterxml.jackson.core" % "jackson-core" % jacksonVersion,
+  "com.fasterxml.jackson.core" % "jackson-databind" % jacksonVersion,
+  "com.fasterxml.jackson.core" % "jackson-annotations" % "2.21",
+  "com.fasterxml.jackson.dataformat" % "jackson-dataformat-cbor" % jacksonVersion,
+  "com.fasterxml.jackson.datatype" % "jackson-datatype-jdk8" % jacksonVersion,
+  "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % jacksonVersion,
+  "com.fasterxml.jackson.module" % "jackson-module-parameter-names" % jacksonVersion,
+  "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion,
+  "com.google.guava" % "guava" % "33.8.0-jre"
 )

@@ -29,7 +29,7 @@ db.seriados.findOne()
 
 Para executar:
 
-./activator run 
+sbt run  (Java 17 e sbt: https://www.scala-sbt.org/) 
 
 
 > ![Compre agora](https://github.com/boaglio/boaglio/blob/master/mongodb.png)

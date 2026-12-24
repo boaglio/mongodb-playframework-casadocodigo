@@ -1,10 +1,11 @@
-@(seriadoForm : Form[Seriado])
+@()(implicit request: play.mvc.Http.Request)
+
+@import helper._
 
 @main("Novo seriado") {
 
-   <div class="container">
-
-   @helper.form(action=routes.Application.gravar()) {
+  @form(routes.Application.gravar()) {
+  @CSRF.formField(request.asScala())
 
   <div class="alert alert-success" role="alert">Novo seriado</div>
    <p>
@@ -40,12 +41,9 @@
    <p>
     <input class="btn btn-primary btn-lg" type="submit" value="cadastrar !" />
    </p>
-  </form>
-  <form method="post" action="@routes.Application.index()">
+  }
+
+  <form method="get" action="@routes.Application.index()">
    <input class="btn btn-primary btn-lg" type="submit" value="lista de seriados" />
   </form>
-  </div>
-
-   }
-  </div>
 }

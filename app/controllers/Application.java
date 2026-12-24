@@ -1,128 +1,92 @@
 package controllers;
 
-import static play.data.Form.form;
-
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
+import javax.inject.Inject;
+
 import models.Seriado;
-import play.data.Form;
+import models.SeriadoRepository;
+import play.data.DynamicForm;
+import play.data.FormFactory;
 import play.mvc.Controller;
+import play.mvc.Http;
 import play.mvc.Result;
 
 public class Application extends Controller {
 
-	private static final Form<Seriado> seriadoForm = Form.form(Seriado.class);
+	private static final int TOTAL_DE_PERSONAGENS = 6;
+
+	private final SeriadoRepository repository;
+
+	private final FormFactory formFactory;
+
+	@Inject
+	public Application(SeriadoRepository repository,FormFactory formFactory) {
+		this.repository = repository;
+		this.formFactory = formFactory;
+	}
 
 	/**
 	 * GET /
 	 */
-	public static Result index() {
-		return ok(views.html.index.render(Seriado.all()));
+	public Result index(Http.Request request) {
+		return ok(views.html.index.render(repository.all()));
 	}
 
 	/**
 	 * GET /novo
 	 */
-	public static Result novo() {
-
-		return ok(views.html.novo.render(seriadoForm));
-
+	public Result novo(Http.Request request) {
+		return ok(views.html.novo.render(request));
 	}
 
 	/**
 	 * GET /:id
 	 */
-	public static Result detalhar(String id) {
-
-		Form<Seriado> seriadoForm = form(Seriado.class).fill(Seriado.findById(id));
-
-		System.out.println("seriado para alterar=" + seriadoForm.get());
-
-		Seriado seriadoArmazenado = Seriado.findById(id);
-
-		int totalPersonagens = 0;
-		if (seriadoArmazenado.personagens != null) {
-			totalPersonagens = seriadoArmazenado.personagens.size();
-		}
-
-		return ok(views.html.alterar.render(id,seriadoForm,seriadoArmazenado,totalPersonagens));
+	public Result detalhar(Http.Request request,String id) {
+		Seriado seriado = repository.findById(id);
+		if (seriado == null) { return notFound("Seriado não encontrado"); }
+		return ok(views.html.alterar.render(seriado,request));
 	}
 
 	/**
 	 * POST /:id
 	 */
-	public static Result alterar(String id) {
-
-		Seriado seriadoArmazenado = Seriado.findById(id);
-
-		int totalPersonagens = 0;
-		if (seriadoArmazenado.personagens != null) {
-			totalPersonagens = seriadoArmazenado.personagens.size();
-		}
-
-		System.out.println("alterarForm antes=" + form(Seriado.class).fill(Seriado.findById(id)));
-
-		Form<Seriado> alterarForm = form(Seriado.class).bindFromRequest();
-		if (alterarForm.hasErrors()) { return badRequest(views.html.alterar.render(id,alterarForm,seriadoArmazenado,totalPersonagens)); }
-
-		HashMap<String,String> parametros = (HashMap<String,String>) alterarForm.data();
-
-		Seriado seriadoAlterado = new Seriado();
-		seriadoAlterado.id = parametros.get("id");
-		seriadoAlterado.nome = parametros.get("nome");
-		List<String> personagens = new ArrayList<String>();
-		personagens.add(parametros.get("personagem1"));
-		personagens.add(parametros.get("personagem2"));
-		personagens.add(parametros.get("personagem3"));
-		personagens.add(parametros.get("personagem4"));
-		personagens.add(parametros.get("personagem5"));
-		personagens.add(parametros.get("personagem6"));
-		seriadoAlterado.personagens = personagens;
-
-		System.out.println("seriadoAlterado=" + seriadoAlterado);
-
-		Seriado.update(seriadoAlterado);
-
+	public Result alterar(Http.Request request,String id) {
+		if (repository.findById(id) == null) { return notFound("Seriado não encontrado"); }
+		Seriado seriado = doFormulario(request);
+		seriado.setId(id);
+		repository.update(seriado);
 		return redirect(routes.Application.index());
-
 	}
 
 	/**
 	 * POST /
 	 */
-	public static Result gravar() {
-
-		Form<Seriado> form = seriadoForm.bindFromRequest();
-		HashMap<String,String> parametros = (HashMap<String,String>) form.data();
-
-		Seriado seriadoNovo = new Seriado();
-		seriadoNovo.nome = parametros.get("nome");
-
-		System.out.println("seriado novo = " + seriadoNovo);
-
-		List<String> personagens = new ArrayList<String>();
-		personagens.add(parametros.get("personagem1"));
-		personagens.add(parametros.get("personagem2"));
-		personagens.add(parametros.get("personagem3"));
-		personagens.add(parametros.get("personagem4"));
-		personagens.add(parametros.get("personagem5"));
-		personagens.add(parametros.get("personagem6"));
-		seriadoNovo.personagens = personagens;
-
-		Seriado.insert(seriadoNovo);
-
+	public Result gravar(Http.Request request) {
+		repository.insert(doFormulario(request));
 		return redirect(routes.Application.index());
-
 	}
 
 	/**
 	 * POST /:id/remover
 	 */
-	public static Result remover(String id) {
-		Seriado.remove(id);
-		return index();
+	public Result remover(String id) {
+		repository.remove(id);
+		return redirect(routes.Application.index());
+	}
+
+	private Seriado doFormulario(Http.Request request) {
+		DynamicForm form = formFactory.form().bindFromRequest(request);
+		List<String> personagens = new ArrayList<>();
+		for (int i = 1; i <= TOTAL_DE_PERSONAGENS; i++) {
+			personagens.add(form.get("personagem" + i));
+		}
+		Seriado seriado = new Seriado();
+		seriado.setNome(form.get("nome"));
+		seriado.setPersonagens(personagens);
+		return seriado;
 	}
 
 }

@@ -2,52 +2,45 @@ package models;
 
 import java.util.List;
 
-import javax.persistence.Id;
+public class Seriado {
 
-import net.vz.mongodb.jackson.JacksonDBCollection;
-import net.vz.mongodb.jackson.ObjectId;
-import play.db.ebean.Model;
-import play.modules.mongodb.jackson.MongoDB;
+	private String id;
 
-public class Seriado extends Model {
+	private String nome;
 
-	private static final long serialVersionUID = 6338123117193466015L;
+	private List<String> personagens;
 
-	@Id
-	@ObjectId
-	public String id;
-
-	public String nome;
-
-	public List<String> personagens;
-
-	public static List<Seriado> all() {
-		return Seriado.collection.find().toArray();
+	public String getId() {
+		return id;
 	}
 
-	public static Seriado findById(String id) {
-		System.out.println("Busca por id = " + id);
-		Seriado seriado = Seriado.collection.findOneById(id);
-		System.out.println("seriado= " + seriado);
-		return seriado;
+	public void setId(String id) {
+		this.id = id;
 	}
 
-	public static void insert(Seriado seriado) {
-		System.out.println("Adicionando seriado:" + seriado);
-		Seriado.collection.insert(seriado);
+	public String getNome() {
+		return nome;
 	}
 
-	public static void update(Seriado seriado) {
-		System.out.println("Alterando seriado:" + seriado);
-		Seriado.collection.save(seriado);
+	public void setNome(String nome) {
+		this.nome = nome;
 	}
 
-	public static void remove(String id) {
-		System.out.println("Removendo id = " + id);
-		Seriado.collection.removeById(id);
+	public List<String> getPersonagens() {
+		return personagens;
 	}
 
-	private static JacksonDBCollection<Seriado,String> collection = MongoDB.getCollection("seriados",Seriado.class,String.class);
+	public void setPersonagens(List<String> personagens) {
+		this.personagens = personagens;
+	}
+
+	/**
+	 * Personagem na posicao informada, ou vazio se nao existir
+	 */
+	public String personagem(int posicao) {
+		if (personagens == null || posicao >= personagens.size() || personagens.get(posicao) == null) { return ""; }
+		return personagens.get(posicao);
+	}
 
 	@Override
 	public String toString() {
